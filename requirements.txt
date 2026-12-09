@@ -1,0 +1,7 @@
+imageio-ffmpeg     # bundled ffmpeg if none on PATH
+numpy              # beat detection
+opencv-python      # face-aware reframe, background removal
+pillow             # emoji stickers
+faster-whisper     # word-timed captions
+mediapipe          # background removal (person segmentation)
+edge-tts           # optional online neural voiceover
