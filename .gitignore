@@ -1,5 +1,6 @@
 models/
 __pycache__/
 *.mp4
-*.png
 *.jpg
+*.png
+!assets/*.png
