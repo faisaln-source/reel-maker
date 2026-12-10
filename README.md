@@ -1,10 +1,19 @@
 <p align="center"><img src="assets/banner.png" alt="Reel Maker: raw clips in, finished reel out. Six phones showing Food Close-up, Karaoke Talk, Cinematic, Epic Trailer, Luxury Gold and Retro Film templates above an editing timeline" width="100%"></p>
 
-# Reel Maker
+# Reel Maker: AI video editor skill for Claude Code
 
-A [Claude Code](https://claude.com/claude-code) skill that turns raw clips and photos into a finished Instagram/TikTok reel with one template, the way mobile editor template packs work. Ask Claude to "make a reel from these clips" and it suggests three templates that fit your topic. Pick one, or let it choose, and it renders the reel.
+Edit reels, shorts and trailers by asking Claude. A [Claude Code](https://claude.com/claude-code) skill that turns raw clips and photos into a finished Instagram/TikTok reel with one template, the way mobile editor template packs work. Ask Claude to "make a reel from these clips" and it suggests three templates that fit your topic. Pick one, or let it choose, and it renders the reel.
 
 Everything runs locally with ffmpeg. There's no watermark, no account, and no export limits.
+
+Works for Instagram Reels, TikTok, YouTube Shorts and 16:9 YouTube trailers: auto captions, beat-synced cuts, transitions, color grading, voiceover and music ducking.
+
+**Quick install:**
+```bash
+git clone https://github.com/faisaln-source/reel-maker ~/.claude/skills/reel-templates
+pip install -r ~/.claude/skills/reel-templates/requirements.txt
+```
+Then ask Claude: *"make a reel from the clips in this folder"*.
 
 ## What a template applies
 

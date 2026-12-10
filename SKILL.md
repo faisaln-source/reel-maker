@@ -1,11 +1,11 @@
 ---
 name: reel-templates
-description: One-tap reel templates (like mobile editor template packs). Turns raw clips and photos, plus an optional script, into a finished 9:16 reel in one go - colour grade, beat-synced cuts, velocity ramps, zoom punches, shake, flash, glitch, light leaks, transitions, word-timed karaoke captions, hook title, AI voiceover, voice effects, music ducking, background removal, stickers/emoji, progress bar and cover image. Offers 3 matching templates (or a gallery) to pick from, or auto-picks by topic and script mood. Trigger on "make a reel", "generate a reel", "apply a template", "reel template", "edit this into a reel", /reel-templates.
+description: One-tap reel templates (like mobile editor template packs). Turns raw clips and photos, plus an optional script, into a finished 9:16 reel in one go - colour grade, beat-synced cuts, velocity ramps, zoom punches, shake, flash, glitch, light leaks, transitions, word-timed karaoke captions, hook title, AI voiceover, voice effects, music ducking, background removal, stickers/emoji, progress bar and cover image. Offers 3 matching templates (or a gallery) to pick from, or auto-picks by topic and script mood. Also cuts 16:9 cinematic/game trailers (see trailer/TRAILER.md). Trigger on "make a reel", "edit my video", "video edit", "reel edit", "make a short", "TikTok edit", "make a trailer", "generate a reel", "apply a template", "reel template", "edit this into a reel", /reel-templates.
 ---
 
 # Reel templates
 
-Files in this folder: `render.py` (renderer), `templates.json` (20 templates), `requirements.txt`.
+Files in this folder: `render.py` (renderer), `templates.json` (21 templates), `requirements.txt`.
 Run everything as `python "<this folder>/render.py" ...`. `python render.py -h` lists every flag.
 
 ## Setup check (once per session)
