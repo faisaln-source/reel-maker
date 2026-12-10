@@ -90,6 +90,17 @@ for _ in range(60000):
 d.text((FW - 30, FH - 60), "'98  07  14", font=F("consola.ttf", 30), fill=(255, 150, 60), anchor="rm")
 frames = [(a, "Karaoke Talk"), (b, "Cinematic"), (c, "Epic Trailer"), (e, "Luxury Gold"), (g, "Retro Film")]
 
+import os; G = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames") + "/"
+def load(n):
+    im = Image.open(G + n + ".jpg").convert("RGB"); return im.resize((FW, FH), Image.LANCZOS)
+a = load("talk"); caption(a, ["this", "changed", "everything"], 1, 820, 42)
+b = load("cinematic"); d = ImageDraw.Draw(b); d.rectangle([0, 0, FW, 100], fill=(6, 6, 8)); d.rectangle([0, FH-100, FW, FH], fill=(6, 6, 8))
+d.text((FW/2, FH-52), "N O R T H B O U N D", font=F("georgia.ttf", 30), fill=(240, 232, 218), anchor="mm")
+c = load("trailer"); d = ImageDraw.Draw(c); d.text((FW/2, 860), "T H E   L A S T   O A T H", font=F("georgia.ttf", 30), fill=(244, 234, 222), anchor="mm", stroke_width=2, stroke_fill=(20, 6, 6))
+e = load("luxury"); d = ImageDraw.Draw(e); d.text((FW/2, 850), "AMBER  NO. 7", font=F("georgia.ttf", 42), fill=(228, 196, 128), anchor="mm", stroke_width=2, stroke_fill=(10, 8, 6))
+g = load("retro"); d = ImageDraw.Draw(g); d.text((FW-30, FH-50), "'98  07  14", font=F("consola.ttf", 32), fill=(255, 150, 60), anchor="rm")
+frames = [(a, "Karaoke Talk"), (b, "Cinematic"), (c, "Epic Trailer"), (e, "Luxury Gold"), (g, "Retro Film")]
+
 # ---- canvas
 W, H = 2400, 1100
 can = vgrad(W, H, [(0, (24, 20, 22)), (1, (12, 10, 12))]).convert("RGBA")

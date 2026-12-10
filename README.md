@@ -82,7 +82,7 @@ Run `python render.py -h` for every flag.
 
 ## Credits
 
-The banner is original artwork drawn in code for this project.
+The banner and its images were made for this project.
 
 ## Trailers (16:9)
 Besides 9:16 reels, the skill now covers cinematic 16:9 trailers: see `trailer/TRAILER.md` for the
