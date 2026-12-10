@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.png" alt="Reel Maker: raw clips in, finished reel out. Five phones showing Karaoke Talk, Cinematic, Epic Trailer, Luxury Gold and Retro Film templates above an editing timeline" width="100%"></p>
+<p align="center"><img src="assets/banner.png" alt="Reel Maker: raw clips in, finished reel out. Six phones showing Food Close-up, Karaoke Talk, Cinematic, Epic Trailer, Luxury Gold and Retro Film templates above an editing timeline" width="100%"></p>
 
 # Reel Maker
 

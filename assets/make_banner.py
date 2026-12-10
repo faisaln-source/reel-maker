@@ -99,15 +99,16 @@ d.text((FW/2, FH-52), "N O R T H B O U N D", font=F("georgia.ttf", 30), fill=(24
 c = load("trailer"); d = ImageDraw.Draw(c); d.text((FW/2, 860), "T H E   L A S T   O A T H", font=F("georgia.ttf", 30), fill=(244, 234, 222), anchor="mm", stroke_width=2, stroke_fill=(20, 6, 6))
 e = load("luxury"); d = ImageDraw.Draw(e); d.text((FW/2, 850), "AMBER  NO. 7", font=F("georgia.ttf", 42), fill=(228, 196, 128), anchor="mm", stroke_width=2, stroke_fill=(10, 8, 6))
 g = load("retro"); d = ImageDraw.Draw(g); d.text((FW-30, FH-50), "'98  07  14", font=F("consola.ttf", 32), fill=(255, 150, 60), anchor="rm")
-frames = [(a, "Karaoke Talk"), (b, "Cinematic"), (c, "Epic Trailer"), (e, "Luxury Gold"), (g, "Retro Film")]
+fo = load("food"); caption(fo, ["crispy.", "golden."], 1, 840, 44)
+frames = [(fo, "Food Close-up"), (a, "Karaoke Talk"), (b, "Cinematic"), (c, "Epic Trailer"), (e, "Luxury Gold"), (g, "Retro Film")]
 
 # ---- canvas
 W, H = 2400, 1100
 can = vgrad(W, H, [(0, (24, 20, 22)), (1, (12, 10, 12))]).convert("RGBA")
 glow_l = Image.new("RGBA", (W, H)); ImageDraw.Draw(glow_l).ellipse([1100, 200, 2500, 1300], fill=(140, 40, 30, 70)); can.alpha_composite(glow_l.filter(ImageFilter.GaussianBlur(200)))
 # phones fanned
-fw, fh = 300, 533; cx, cy = 1740, 500
-angles = [-14, -7, 0, 7, 14]; offs = [-400, -200, 0, 200, 400]; order = [0, 4, 1, 3, 2]
+fw, fh = 280, 498; cx, cy = 1745, 500
+angles = [-15, -9, -3, 3, 9, 15]; offs = [-450, -275, -100, 85, 260, 430]; order = [0, 5, 1, 4, 2, 3]
 for i in order:
     fr, _ = frames[i]
     ph = Image.new("RGBA", (fw + 24, fh + 24), (0, 0, 0, 0)); pd = ImageDraw.Draw(ph)
@@ -116,7 +117,7 @@ for i in order:
     ph.paste(scr, (12, 12), m); pd.rounded_rectangle([fw / 2 - 40, 22, fw / 2 + 40, 36], 7, fill=(16, 14, 16))
     pd.rounded_rectangle([0, 0, fw + 23, fh + 23], 44, outline=(70, 64, 66), width=2)
     rot = ph.rotate(-angles[i], resample=Image.BICUBIC, expand=True)
-    dy = abs(offs[i]) * 0.16 + (0 if i == 2 else 30)
+    dy = abs(offs[i]) * 0.16 + (-20 if i == 3 else 30)
     px_, py_ = int(cx + offs[i] - rot.width / 2), int(cy + dy - rot.height / 2)
     sh = Image.new("RGBA", (W, H)); shm = rot.split()[3].point(lambda v: int(v * 0.6))
     sh.paste((0, 0, 0, 255), (px_ + 18, py_ + 34), shm); can.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
