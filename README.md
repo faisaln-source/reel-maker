@@ -97,3 +97,7 @@ The banner and its images were made for this project.
 Besides 9:16 reels, the skill now covers cinematic 16:9 trailers: see `trailer/TRAILER.md` for the
 structure, music-sync and ending rules, YouTube export settings and a thumbnail generator.
 `render.py` gained `--fps`, `--voice-at`, `--clip-vol` and `--music-vol`, and an `epic-trailer` template.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
