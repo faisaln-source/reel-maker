@@ -49,3 +49,8 @@ Add a new template by copying one under a new id, and give it a good `mood` list
 
 ## Not possible here (say so if asked)
 Trending/licensed music library, live drag-and-drop editing, and generative AI effects (sky replacement, AI avatars, text-to-video).
+
+## Trailers (16:9)
+For a cinematic 16:9 trailer instead of a reel, follow `trailer/TRAILER.md` (structure, music sync
+and ending rules, YouTube export, thumbnail). Helpers: `trailer/measure_marks.py` (real cut times),
+`trailer/rms.py` (hits and dead air), `trailer/thumbnail.py`. `render.py --fps 60` for 60 fps output.

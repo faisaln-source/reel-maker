@@ -31,8 +31,12 @@ POS = {  # overlay x:y for stickers, m = margin
     "top-left": "{m}:{m}", "top-right": "W-w-{m}:{m}", "bottom-left": "{m}:H-h-{m}*3",
     "bottom-right": "W-w-{m}:H-h-{m}*3", "center": "(W-w)/2:(H-h)/2", "top": "(W-w)/2:{m}*3", "bottom": "(W-w)/2:H-h-{m}*4",
 }
+FPS = 30
 ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p"]
 FF = None
+# Work folder for temp files and downloaded models (keeps big files off a full C: drive).
+WORK = os.environ.get("REEL_WORK") or ("D:/reel-work" if os.path.isdir("D:/") else os.path.join(HERE, "work"))
+os.makedirs(os.path.join(WORK, "tmp"), exist_ok=True)
 
 
 # ---------- ffmpeg helpers ----------
@@ -127,7 +131,7 @@ def transcribe(audio, model):
     import numpy as np
     raw = subprocess.run([FF, "-v", "error", "-i", audio, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
     pcm = np.frombuffer(raw, np.int16).astype(np.float32) / 32768  # decode ourselves: avoids PyAV version clashes
-    m = WhisperModel(model, device="cpu", compute_type="int8")
+    m = WhisperModel(model, device="cpu", compute_type="int8", download_root=os.path.join(WORK, "models", "whisper"))
     segs, _ = m.transcribe(pcm, word_timestamps=True, vad_filter=True)
     return [(w.word.strip(), w.start, w.end) for s in segs for w in (s.words or []) if w.word.strip()]
 
@@ -290,7 +294,7 @@ def segment(c, dst, t, W, H, L, opt):
         elif sp != 1:
             vf.append(f"setpts=PTS/{sp}")
         if sp < 0.9 and t.get("smooth_slowmo"):
-            vf.append("minterpolate=fps=30:mi_mode=blend")
+            vf.append(f"minterpolate=fps={FPS}:mi_mode=blend")
     vf += [f"scale={W}:{H}:force_original_aspect_ratio=increase",
            f"crop={W}:{H}:x='max(0,min(iw-ow,iw*{c['cx']:.3f}-ow/2))':y='(ih-oh)/2'"]
     kb = t.get("kenburns") or (0.08 if c["img"] else 0)
@@ -301,9 +305,9 @@ def segment(c, dst, t, W, H, L, opt):
         vf.append("hqdn3d=2:2:4:4,unsharp=5:5:0.9")
     if opt.beauty or t.get("beauty"):
         vf.append("bilateral=sigmaS=6:sigmaR=0.06,eq=brightness=0.03")
-    vf += [t["grade"], "fps=30", "format=yuv420p", "setsar=1", f"tpad=stop_mode=clone:stop_duration={L:.2f}"]
+    vf += [t["grade"], f"fps={FPS}", "format=yuv420p", "setsar=1", f"tpad=stop_mode=clone:stop_duration={L:.2f}"]
     keep = c["audio"] and not (t.get("mute_clips") or t.get("ramp") or opt.mute_clips)
-    args = (["-loop", "1", "-framerate", "30", "-t", f"{L:.3f}"] if c["img"] else []) + ["-i", src]
+    args = (["-loop", "1", "-framerate", str(FPS), "-t", f"{L:.3f}"] if c["img"] else []) + ["-i", src]
     if keep:
         args += ["-vf", ",".join(vf), "-af", f"atempo={sp},aresample=48000,apad"]
     else:
@@ -359,7 +363,7 @@ def finish(src, dst, dur, cuts, beats, t, W, H, opt, groups, title, voice, tmp, 
         add_graph("{cur}split[ga{k}][gb{k}];[gb{k}]rgbashift=rh=" + str(gl) + ":bh=-" + str(gl) + ":gv=4,hue=h=25[gc{k}];"
                   "[ga{k}][gc{k}]overlay=enable='" + events(ev_times, 0.15) + "'")
     if t.get("leak"):  # procedural drifting light leak
-        add_graph(f"nullsrc=s=54x96:r=30:d={dur:.2f},format=rgba,geq=r='255':g='150+60*sin(T*0.9)':b='70':"
+        add_graph(f"nullsrc=s=54x96:r={FPS}:d={dur:.2f},format=rgba,geq=r='255':g='150+60*sin(T*0.9)':b='70':"
                   f"a='clip(230*exp(-(pow(X-27-24*sin(T*0.6),2)+pow(Y-40-34*cos(T*0.45),2))/350),0,255)',"
                   f"scale={W}:{H},colorchannelmixer=aa={t['leak']}[lk{{k}}];{{cur}}[lk{{k}}]overlay=format=auto")
     for ov in opt.overlay or []:
@@ -391,26 +395,28 @@ def finish(src, dst, dur, cuts, beats, t, W, H, opt, groups, title, voice, tmp, 
     if t["grain"]:
         add(f"noise=alls={t['grain']}:allf=t")
     if opt.progress:
-        add_graph(f"color=c=white@0.9:s={W}x{max(6, H // 180)}:r=30:d={dur:.2f}[pb{{k}}];{{cur}}[pb{{k}}]overlay=x='-w+w*t/{dur:.2f}':y=H-h")
+        add_graph(f"color=c=white@0.9:s={W}x{max(6, H // 180)}:r={FPS}:d={dur:.2f}[pb{{k}}];{{cur}}[pb{{k}}]overlay=x='-w+w*t/{dur:.2f}':y=H-h")
     if groups or title:
         write_ass(os.path.join(tmp, "cap.ass"), *base_wh, groups, t["caption"], title, dur)
         add("subtitles=cap.ass")  # relative path: ffmpeg runs with cwd=tmp (avoids Windows path escaping)
     add("format=yuv420p,setsar=1")
 
     # audio: clip sound + voiceover + music (ducked under the voice), loudness-normalised for Reels
-    mix, names = [f"[0:a]volume={0.3 if voice else 1}[ca]"], ["[ca]"]
+    cv = opt.clip_vol if opt.clip_vol is not None else (0.3 if voice else 1)
+    mix, names = [f"[0:a]volume={cv}[ca]"], ["[ca]"]
     if voice:
         i = len(inputs)
         inputs.append(["-i", os.path.abspath(voice)])
         fx = (VOICE_FX[opt.voice_fx] + ",") if opt.voice_fx else ""
-        mix.append(f"[{i}:a]{fx}aresample=48000,volume=1.4,asplit[vo][vsc]")
+        delay = int((opt.voice_at or 0) * 1000)
+        mix.append(f"[{i}:a]{fx}aresample=48000,volume=1.4,adelay={delay}|{delay},apad,asplit[vo][vsc]")
         names.append("[vo]")
     if opt.music:
         i = len(inputs)
         inputs.append(["-stream_loop", "-1", "-i", os.path.abspath(opt.music)])
         clips_silent = t.get("mute_clips") or t.get("ramp") or opt.mute_clips
-        mv = 0.35 if voice else (0.9 if clips_silent else 0.3)
-        mix.append(f"[{i}:a]aresample=48000,volume={mv},afade=t=out:st={max(0, dur - 1.5):.2f}:d=1.5[mu]")
+        mv = opt.music_vol if opt.music_vol is not None else (0.35 if voice else (0.9 if clips_silent else 0.3))
+        mix.append(f"[{i}:a]aresample=48000,volume={mv},afade=t=in:d=1.5,afade=t=out:st={max(0, dur - 3):.2f}:d=3[mu]")
         if voice:
             mix.append("[mu][vsc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[mud]")
             names.append("[mud]")
@@ -427,7 +433,7 @@ def finish(src, dst, dur, cuts, beats, t, W, H, opt, groups, title, voice, tmp, 
 def render(tid, clip_paths, out, opt, W, H, preview=False):
     t = TEMPLATES[tid]
     base_wh = ASPECTS[opt.aspect]
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=os.path.join(WORK, "tmp")) as tmp:
         clips = []
         for i, p in enumerate(clip_paths):
             p = os.path.abspath(p)
@@ -480,7 +486,7 @@ def render(tid, clip_paths, out, opt, W, H, preview=False):
 def gallery(clip, out, ids, W=360, H=640):
     clip = os.path.abspath(clip)
     dur, _ = probe(clip)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=os.path.join(WORK, "tmp")) as tmp:
         for n, tid in enumerate(ids):
             t = TEMPLATES[tid]
             open(os.path.join(tmp, f"l{n}.ass"), "w", encoding="utf-8").write(
@@ -503,6 +509,7 @@ def gallery(clip, out, ids, W=360, H=640):
 
 def main():
     global FF
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("clips", nargs="*", help="videos and/or photos, in order")
     p.add_argument("-t", "--template")
@@ -512,6 +519,9 @@ def main():
     p.add_argument("--title", help="hook title shown for the first 2 seconds")
     p.add_argument("--music")
     p.add_argument("--voice", help="voiceover audio file")
+    p.add_argument("--voice-at", type=float, help="seconds into the video where the voiceover starts")
+    p.add_argument("--clip-vol", type=float, help="volume of the clips' own sound (default 1, or 0.3 under a voice)")
+    p.add_argument("--music-vol", type=float)
     p.add_argument("--tts", action="store_true", help="generate a voiceover from --script")
     p.add_argument("--tts-engine", default="sapi", choices=["sapi", "edge"], help="sapi = offline Windows voice; edge = online neural voice")
     p.add_argument("--tts-voice")
@@ -522,6 +532,7 @@ def main():
     p.add_argument("--enhance", action="store_true")
     p.add_argument("--beauty", action="store_true")
     p.add_argument("--aspect", default="9:16", choices=list(ASPECTS))
+    p.add_argument("--fps", type=int, default=30, help="output frame rate (60 for smooth gameplay)")
     p.add_argument("--duration", type=float, help="force total length in seconds")
     p.add_argument("--overlay", action="append", help="overlay video (screen blend) or transparent PNG")
     p.add_argument("--sticker", action="append", help='"file.png|start|end|position|scale"')
@@ -547,6 +558,8 @@ def main():
     if not a.clips:
         p.error("give at least one clip or photo")
     FF = ffmpeg_bin()
+    global FPS
+    FPS = a.fps
     if a.gallery:
         gallery(a.clips[0], a.gallery, list(TEMPLATES))
         return

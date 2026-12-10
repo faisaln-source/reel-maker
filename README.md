@@ -83,3 +83,8 @@ Run `python render.py -h` for every flag.
 ## Credits
 
 Banner photos are from [Unsplash](https://unsplash.com/license), served through [picsum.photos](https://picsum.photos). Built with ffmpeg, faster-whisper, MediaPipe and OpenCV.
+
+## Trailers (16:9)
+Besides 9:16 reels, the skill now covers cinematic 16:9 trailers: see `trailer/TRAILER.md` for the
+structure, music-sync and ending rules, YouTube export settings and a thumbnail generator.
+`render.py` gained `--fps`, `--voice-at`, `--clip-vol` and `--music-vol`, and an `epic-trailer` template.
