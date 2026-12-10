@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.png" alt="Reel Maker: five frames rendered with the Food Close-up, Cinematic, Karaoke Talk, Luxury Gold and Retro Film templates" width="100%"></p>
+<p align="center"><img src="assets/banner.png" alt="Reel Maker: six original illustrated frames for the Food Close-up, Cinematic, Karaoke Talk, Luxury Gold, Retro Film and Epic Trailer templates" width="100%"></p>
 
 # Reel Maker
 
@@ -82,7 +82,7 @@ Run `python render.py -h` for every flag.
 
 ## Credits
 
-Banner photos are from [Unsplash](https://unsplash.com/license), served through [picsum.photos](https://picsum.photos). Built with ffmpeg, faster-whisper, MediaPipe and OpenCV.
+The banner is original artwork drawn in code for this project. Built with ffmpeg, faster-whisper, MediaPipe and OpenCV.
 
 ## Trailers (16:9)
 Besides 9:16 reels, the skill now covers cinematic 16:9 trailers: see `trailer/TRAILER.md` for the
